@@ -18,7 +18,8 @@ playlist ([its repository](https://github.com/solafide-dev/sermon-index-pursuit)
 
 ## Setting one up
 
-Start with **[docs/getting-started.md](docs/getting-started.md)**. The guides, in order:
+Start with **[docs/getting-started.md](docs/getting-started.md)**. The same guides are published
+at [solafide.dev/sermon-index](https://solafide.dev/sermon-index/). In order:
 
 | Guide | What it covers |
 | --- | --- |
