@@ -1,0 +1,95 @@
+name: Sync, transcribe and deploy
+
+# Rebuilds and publishes the site. On a push it only rebuilds. On the schedule, or when run
+# by hand from the Actions tab, it first looks for new sermons, transcribes them and
+# summarizes them, and commits the results.
+#
+# YouTube sources: YouTube refuses video requests from GitHub's servers, so new videos
+# cannot be transcribed here. Run sync and transcribe on a home computer and push; this
+# workflow then publishes them. See docs/weekly.md.
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Times are in UTC. These suit a church in US Central time whose sermon is uploaded
+    # on Sunday around midday. Change them to suit yours.
+    - cron: "0 20,23 * * 0" # Sunday afternoon
+    - cron: "0 13 * * *" # daily catch-up
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # The template repo itself has no church to build.
+    if: github.repository != 'solafide-dev/sermon-index'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked
+
+      - name: Look for new sermons
+        run: uv run python -m sermons.sync
+
+      - name: Cache Whisper model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-large-v3-turbo
+
+      # CPU-only here, so only a few new sermons per run. A large backlog is
+      # skipped and should be transcribed on a machine with a GPU instead.
+      # A sermon whose audio can't be fetched is left for the next run; the site still deploys.
+      - name: Transcribe new sermons
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: uv run python -m sermons.transcribe --max-pending 5 --limit 3
+
+      # Free-tier Gemini; a failure here must not block the deploy. Only on the schedule
+      # (or a manual run), never on a push, so pushing transcripts can't trigger it.
+      - name: Summarize new sermons
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: uv run python -m sermons.summarize --max-pending 5 --limit 3
+
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync sermons and transcripts"
+            git pull --rebase
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - name: Build site
+        run: uv run python -m sermons.build --base "${{ steps.pages.outputs.base_path }}/"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - uses: actions/deploy-pages@v4
+        id: deploy

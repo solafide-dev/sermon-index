@@ -1,0 +1,39 @@
+{# One sermon in a list. `label` replaces the passage pill; `query` is appended to the link. #}
+{% macro sermon_row(s, label=None, query="") %}
+<li class="row">
+  <time class="row-date" datetime="{{ s.date }}"><b>{{ s.date_short }}</b> {{ s.year }}</time>
+  <div class="row-main">
+    <a class="row-title" href="{{ base }}sermon/{{ s.id }}/{{ query }}">{{ s.title }}</a>
+    {% if s.speaker %}<span class="row-speaker">{{ s.speaker }}</span>{% endif %}
+    {{ caller() if caller }}
+  </div>
+  {% if label or s.passage %}<span class="pill">{{ label or s.passage }}</span>{% elif s.topical %}<span class="pill">Topical</span>{% endif %}
+</li>
+{% endmacro %}
+
+{# One sermon as a card with its picture, for the grid. #}
+{% macro sermon_card(s) %}
+<li class="card">
+  <a class="card-image" href="{{ base }}sermon/{{ s.id }}/" tabindex="-1" aria-hidden="true">{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy">{% endif %}</a>
+  <div class="card-body">
+    <a class="card-title" href="{{ base }}sermon/{{ s.id }}/">{{ s.title }}</a>
+    <div class="card-meta">
+      <time datetime="{{ s.date }}">{{ s.date_long }}</time>
+      {% if s.passage %}<span class="pill">{{ s.passage }}</span>{% elif s.topical %}<span class="pill">Topical</span>{% endif %}
+    </div>
+  </div>
+</li>
+{% endmacro %}
+
+{# A list of sermons, as rows or as cards, as [branding.style] sermon_list says. #}
+{% macro sermon_list(items) %}
+{% if cfg.branding.style.sermon_list == "cards" %}
+<ul class="cards">
+  {% for s in items %}{{ sermon_card(s) }}{% endfor %}
+</ul>
+{% else %}
+<ul class="rows">
+  {% for s in items %}{{ sermon_row(s) }}{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sermon_row, sermon_list with context %}
+{% block hero %}
+<div class="wrap hero">
+  <h1>Search every sermon</h1>
+  <p class="lede">{{ total }} sermons since {{ first_year }}, word for word.</p>
+  <form id="search-form" role="search" onsubmit="return false">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" autocomplete="off" autofocus
+             placeholder="A word, a topic, or a passage like John 3:16" aria-label="Search sermons">
+    </div>
+    <div class="filters">
+      <select id="f-topic" aria-label="Topic"><option value="">Any topic</option></select>
+      <select id="f-speaker" aria-label="Speaker"><option value="">Any speaker</option></select>
+      <select id="f-book" aria-label="Sermon text"><option value="">Any sermon text</option></select>
+      <select id="f-year" aria-label="Year"><option value="">Any year</option></select>
+      <select id="f-sort" aria-label="Sort">
+        <option value="">Best match</option>
+        <option value="desc">Newest first</option>
+        <option value="asc">Oldest first</option>
+      </select>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block main %}
+{% if transcribed < total %}
+<p class="notice">Transcription in progress: {{ transcribed }} of {{ total }} sermons are searchable so far.</p>
+{% endif %}
+
+<section id="ref-hits" hidden>
+  <div class="section-head"><h2 id="ref-title"></h2><a id="ref-all"></a></div>
+  <div id="ref-body"></div>
+</section>
+
+<section id="topic-hits" hidden>
+  <p class="section-label">Topics</p>
+  <ul id="topic-hit-list" class="topic-grid"></ul>
+</section>
+
+<section id="results" hidden>
+  <p id="result-count" class="section-label" aria-live="polite"></p>
+  <ol id="result-list" class="results"></ol>
+  <button id="more" class="button" hidden>Show more</button>
+</section>
+
+<section id="recent">
+  <div class="section-head">
+    <h2>Recent sermons</h2>
+    <a href="{{ base }}all/">All {{ total }} sermons →</a>
+  </div>
+  {{ sermon_list(recent) }}
+  <a class="cta" href="{{ base }}scripture/">
+    <span><b>Browse by Scripture</b>See every sermon preached from, or mentioning, any book and chapter.</span>
+    <span aria-hidden="true">→</span>
+  </a>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.TOPICS = {{ topic_index|tojson }}; window.BOOKS = {{ book_aliases|tojson }};</script>
+<script type="module" src="{{ base }}assets/search.js"></script>{% endblock %}

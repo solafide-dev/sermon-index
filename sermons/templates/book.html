@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import sermon_row %}
+{% block title %}{{ book }} · {{ site_title }}{% endblock %}
+{% block hero %}
+<div class="wrap hero slim">
+  <p class="crumbs"><a href="{{ base }}scripture/">Scripture index</a> /</p>
+  <h1>{{ book }}</h1>
+  {% if not chapters and not whole %}<p class="lede">No sermons reference {{ book }} yet.</p>{% endif %}
+</div>
+{% endblock %}
+{% block main %}
+{% if chapters %}
+<p class="jump">{% for c in chapters %}<a href="#c{{ c.n }}" class="{{ 'on' if c.primary }}">{{ c.n }}</a>{% endfor %}</p>
+{% endif %}
+
+{% if whole %}
+<div class="section-head"><h2>Whole book</h2></div>
+<ul class="rows">
+  {% for e in whole %}{{ sermon_row(e.sermon, label=e.ref.label) }}{% endfor %}
+</ul>
+{% endif %}
+
+{% for c in chapters %}
+<section id="c{{ c.n }}">
+  <div class="section-head">
+    <h2>{{ chapter_word }} {{ c.n }}</h2>
+    {% if c.primary %}<span class="count">{{ c.primary|length }} preached</span>{% endif %}
+  </div>
+  {% if c.primary %}
+  <ul class="rows">
+    {% for e in c.primary %}{{ sermon_row(e.sermon, label=e.ref.label) }}{% endfor %}
+  </ul>
+  {% endif %}
+  {% if c.mentions %}
+  <details class="fold sub" {% if not c.primary and c.mentions|length <= 6 %}open{% endif %}>
+    <summary>Mentioned in {{ c.mentions|length }} other sermon{{ 's' if c.mentions|length != 1 }}</summary>
+    <ul class="rows">
+      {% for e in c.mentions %}
+      {% call sermon_row(e.sermon, label=" ", query="?t=%d"|format(e.t)) %}
+        <span class="chips">
+          {% for m in e['items'] %}<a class="chip" href="{{ base }}sermon/{{ e.sermon.id }}/?t={{ m.t }}">{{ m.ref.label }} <small>{{ m.t|clock }}</small></a>{% endfor %}
+        </span>
+      {% endcall %}
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}
