@@ -1,4 +1,5 @@
-"""Check the church's settings and data files against the format in docs/data-format.md.
+"""Check the church's settings and data files against the format in docs/data-format.md
+(at the top of the repository).
 
 Run it after anything writes to data/ by hand or by an agent, and before a commit:
 

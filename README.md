@@ -22,24 +22,25 @@ sermons and its branding at the top, and the tools that work on them in `tools/`
 | `data/` | Your sermons: details, transcripts and summaries, one small file each. |
 | `branding/` | Your logo, icons and any styling of your own. |
 | `tools/sermon-index/` | The tool that gathers sermons and builds the website. |
+| `docs/` | The guides, and the data format every tool shares. |
 | `AGENTS.md` | Instructions for an AI agent working in your repository. |
 | `CHANGELOG.md` | What changed in each version. |
 
 ## Setting one up
 
-Start with **[Getting started](tools/sermon-index/docs/getting-started.md)**. The same guides are published
+Start with **[Getting started](docs/getting-started.md)**. The same guides are published
 at [solafide.dev/sermon-index](https://solafide.dev/sermon-index/). In order:
 
 | Guide | What it covers |
 | --- | --- |
-| [Getting started](tools/sermon-index/docs/getting-started.md) | What you need, what it costs, and the steps from nothing to a live site. |
-| [Sermon sources](tools/sermon-index/docs/sources.md) | Podcast feed or YouTube playlist, and what each needs from you. |
-| [The first backfill](tools/sermon-index/docs/backfill.md) | Transcribing and summarizing your existing sermons on your own computer. |
-| [Week to week](tools/sermon-index/docs/weekly.md) | How new sermons get onto the site once it is running. |
-| [Look and branding](tools/sermon-index/docs/look.md) | Themes, colours, fonts, logo, cards or rows, and your own CSS. |
-| [Fixing things](tools/sermon-index/docs/fixing-things.md) | Correcting a speaker, passage, summary or transcript; hiding a sermon; topics. |
-| [Updating](tools/sermon-index/docs/updating.md) | Picking up improvements to the tools later. |
-| [The data format](tools/sermon-index/docs/data-format.md) | The sermon files, for anyone writing a tool or agent that adds to them. |
+| [Getting started](docs/getting-started.md) | What you need, what it costs, and the steps from nothing to a live site. |
+| [Sermon sources](docs/sources.md) | Podcast feed or YouTube playlist, and what each needs from you. |
+| [The first backfill](docs/backfill.md) | Transcribing and summarizing your existing sermons on your own computer. |
+| [Week to week](docs/weekly.md) | How new sermons get onto the site once it is running. |
+| [Look and branding](docs/look.md) | Themes, colours, fonts, logo, cards or rows, and your own CSS. |
+| [Fixing things](docs/fixing-things.md) | Correcting a speaker, passage, summary or transcript; hiding a sermon; topics. |
+| [Updating](docs/updating.md) | Picking up improvements to the tools later. |
+| [The data format](docs/data-format.md) | The sermon files, for anyone writing a tool or agent that adds to them. |
 
 Everything about your church lives in one file, [`church.toml`](church.toml). You should not
 need to change any code.

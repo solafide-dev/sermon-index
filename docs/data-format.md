@@ -1,10 +1,10 @@
 # The data format
 
 A church's sermons are plain JSON files in `data/`, at the top of its repository. Any tool,
-agent or person may write them, as long as they keep to this format. The site builder
-reads them and writes nothing back.
+agent or person may write them, as long as they keep to this format. It belongs to no one
+tool: the site builder reads it and writes nothing back, and other tools write it.
 
-After writing anything, run the check from `tools/sermon-index`:
+After writing anything, run the check, from `tools/sermon-index`:
 
 ```sh
 uv run python -m sermons.check

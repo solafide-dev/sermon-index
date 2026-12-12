@@ -1,7 +1,7 @@
 # Changelog
 
 What changed in each version of the tools, newest first, and what a church has to do when
-updating. See `tools/sermon-index/docs/updating.md` for how to update.
+updating. See `docs/updating.md` for how to update.
 
 ## Unreleased
 
@@ -17,8 +17,8 @@ came out file-for-file the same before and after.
 | --- | --- |
 | `site.toml` | `church.toml` |
 | `sermons/`, `tests/`, `pyproject.toml`, `uv.lock` | `tools/sermon-index/` |
-| `docs/` | `tools/sermon-index/docs/` |
 | `data/bible/` | `tools/sermon-index/bible/` |
+| `docs/` | Still `docs/`, with `data-format.md` added. |
 | `AGENTS.md` (about the code) | `tools/sermon-index/AGENTS.md`. The top-level `AGENTS.md` is now for a church's agent. |
 | `notes/` | Removed. Notes about building the tools are no longer part of a church's copy. |
 | An assets folder of any name | `branding/` in a new copy. An existing folder keeps working. |
@@ -27,7 +27,7 @@ came out file-for-file the same before and after.
 
 **What a church with an older copy does**
 
-1. Merge the new version (`tools/sermon-index/docs/updating.md`).
+1. Merge the new version (`docs/updating.md`).
 2. Rename `site.toml` to `church.toml`. The settings inside are read as before. If you
    skip this, every command stops and says so.
 3. Run commands from `tools/sermon-index` from now on, for example
@@ -41,11 +41,11 @@ came out file-for-file the same before and after.
 - `[weekly] run_by` in `church.toml`: `"actions"` (GitHub gathers, transcribes and
   summarizes on a schedule; the default, and how every site worked before) or `"agent"`
   (an AI agent or a person does that work and pushes; GitHub only rebuilds). The workflow
-  reads it. See `tools/sermon-index/docs/weekly.md`.
+  reads it. See `docs/weekly.md`.
 - `uv run python -m sermons.check`: checks `church.toml` and every data file, and changes
   nothing. The workflow runs it before each build, so a broken data file stops the deploy
   and leaves the published site as it was.
-- `tools/sermon-index/docs/data-format.md`: the data files written down, so other tools
+- `docs/data-format.md`: the data files written down, so other tools
   and agents can write them.
 - Sermon records may carry `source_file` (the recording's original file name) and
   `published_to` (links where it was published). Sync keeps both.
@@ -53,7 +53,7 @@ came out file-for-file the same before and after.
   compare your own `church.toml` with.
 - A "Save transcript as PDF" button on sermon pages, and a print layout.
 - For churches that record whole services: `[features] sermon_only` and
-  `[summarize] title_from = "image"`. See `tools/sermon-index/docs/sources.md`.
+  `[summarize] title_from = "image"`. See `docs/sources.md`.
 - `sync --limit N`, to start with part of a back catalogue.
 
 ### Changed

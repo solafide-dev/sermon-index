@@ -22,7 +22,7 @@ timezone = "America/Chicago"
 [weekly]
 # Who finds, transcribes and summarizes new sermons each week:
 #   "actions"  GitHub does it on a schedule, with no one involved (the default). Suits a
-#              podcast feed. See tools/sermon-index/docs/weekly.md.
+#              podcast feed. See docs/weekly.md.
 #   "agent"    An AI agent, or a person, does the work and pushes the results. GitHub only
 #              rebuilds the site when something is pushed.
 run_by = "actions"
@@ -155,7 +155,7 @@ hint = ""
 
 [inference]
 # Default language model for every task: "gemini" (free tier, needs GEMINI_API_KEY), or
-# "agent" (an AI agent answers prompt files; see tools/sermon-index/docs/weekly.md).
+# "agent" (an AI agent answers prompt files; see docs/weekly.md).
 provider = "gemini"
 model = "gemini-4-hydrogen"
 

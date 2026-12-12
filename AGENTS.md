@@ -10,8 +10,9 @@ One church's sermons, and the tools that work on them. No server and no database
 | Path | What it is | May you change it? |
 | --- | --- | --- |
 | `church.toml` | Every setting for this church. | Yes, when the church asks. |
-| `data/` | The sermons: details, transcripts and summaries, one JSON file each. | Yes, in the format in `tools/sermon-index/docs/data-format.md`. |
+| `data/` | The sermons: details, transcripts and summaries, one JSON file each. | Yes, in the format in `docs/data-format.md`. |
 | `branding/` | The church's logo, icons, stylesheet and page templates. | Yes, when the church asks. |
+| `docs/` | The guides, and `data-format.md`, the format every tool reads and writes. | No. |
 | `tools/` | The tools. Each has its own `AGENTS.md` and guides. | No. See "Leave the tools alone". |
 | `.github/workflows/` | What GitHub runs. | Only the schedule times. |
 | `CHANGELOG.md` | What changed in each version of the tools. | No. |
@@ -28,7 +29,7 @@ Read `[weekly] run_by` in `church.toml` before doing anything:
 
 - `"actions"`: GitHub gathers, transcribes and summarizes new sermons on a schedule. Do not
   do that work yourself unless a person asks; you would be doing it twice.
-- `"agent"`: you do it. Follow "An agent does it" in `tools/sermon-index/docs/weekly.md`.
+- `"agent"`: you do it. Follow "An agent does it" in `docs/weekly.md`.
 
 ## Rules that must not be broken
 
@@ -68,9 +69,9 @@ Say plainly what you did, what you checked and what you did not check.
 
 ## Updating the tools
 
-See `tools/sermon-index/docs/updating.md` and `CHANGELOG.md`. When a merge has conflicts:
+See `docs/updating.md` and `CHANGELOG.md`. When a merge has conflicts:
 `church.toml`, `data/`, `branding/` and the schedule in `.github/workflows/site.yml` are
-the church's; everything in `tools/` is the project's.
+the church's; everything in `tools/` and `docs/` is the project's.
 
 ## Working on the tools themselves
 

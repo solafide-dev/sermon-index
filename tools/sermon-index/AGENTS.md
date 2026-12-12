@@ -2,8 +2,8 @@
 
 Instructions for agents using or changing this tool, the site builder in
 `tools/sermon-index/`. Read `AGENTS.md` at the top of the repository first; its rules apply
-here too. To help someone set up a site for their church, follow the guides in `docs/`,
-starting with `docs/getting-started.md`.
+here too. To help someone set up a site for their church, follow the guides in `docs/` at
+the top of the repository, starting with `docs/getting-started.md`.
 
 Run every command below from this folder (`tools/sermon-index`).
 
@@ -17,7 +17,7 @@ stored; they play from the podcast host or from YouTube.
 
 Each church has its own copy of the whole repository and edits `church.toml` at its top.
 The church's sermons are in `data/` there, in the format described in
-`docs/data-format.md`. This tool reads them; other tools and agents may write them.
+`docs/data-format.md` at the top of the repository. This tool reads them; other tools and agents may write them.
 
 ## Stack
 
@@ -35,7 +35,7 @@ uv run pytest                                  # tests
 uv run python -m sermons.sync                  # feed or playlist -> data/sermons/
 uv run python -m sermons.transcribe --limit 1  # audio -> data/transcripts/
 uv run python -m sermons.summarize --only <id> --dry-run
-uv run python -m sermons.check                 # data/ against docs/data-format.md; changes nothing
+uv run python -m sermons.check                 # data/ against the format in docs/; changes nothing
 uv run python -m sermons.build                 # -> dist/, then Pagefind
 uv run python -m sermons.build --no-pagefind   # faster, no search index
 uv run python -m http.server -d ../../dist 8000   # view the built site
@@ -141,11 +141,11 @@ Paths are inside `tools/sermon-index/` unless they start with `../../`, the top 
 | `sermons/readings.py` | Detects Scripture read aloud, by comparing against the translations in `[bible] match` (BSB, KJV, ASV). |
 | `sermons/topics.py` | Reads the topic list and the tags the summarizer returns. |
 | `sermons/fetch_bible.py` | Downloads the three public-domain Bibles to `bible/`. |
-| `sermons/check.py` | Checks `church.toml` and every data file against `docs/data-format.md`. |
+| `sermons/check.py` | Checks `church.toml` and every data file against `../../docs/data-format.md`. |
 | `sermons/templates/`, `sermons/static/` | Jinja templates, `style.css`, `search.js`, `sermon.js`, icons, share image. |
 | `bible/` | The three public-domain Bibles, one JSON file each. |
-| `docs/` | The guides for churches, and `data-format.md`. |
 | `../../data/` | `sermons/`, `transcripts/`, `summaries/` (one JSON file per sermon), `topics.json`, `overrides.json`. |
+| `../../docs/` | The guides for churches, and `data-format.md`, the format every tool shares. |
 | `../../branding/` | The church's own icons, logo, stylesheet and templates. |
 | `tests/` | pytest tests for the reference parser, the reading detection, the config loader, the YouTube source, transcribe's handling of failed downloads, the data check, and `SERMONS_HOME`. |
 | `../../.github/workflows/site.yml` | Reads `[weekly] run_by`; sync, transcribe, summarize and commit when it is `actions`; then check, build and deploy to Pages. |

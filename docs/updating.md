@@ -25,7 +25,7 @@ git will ask you to settle any file changed on both sides. The rule of thumb:
 
 - **Yours:** `church.toml`, everything in `data/`, everything in `branding/`, and the
   schedule in `.github/workflows/site.yml`.
-- **The project's:** everything in `tools/`, and `AGENTS.md`, `README.md` and
+- **The project's:** everything in `tools/` and `docs/`, and `AGENTS.md`, `README.md` and
   `CHANGELOG.md`.
 
 A person or an AI agent can settle these; tell the agent that rule.
