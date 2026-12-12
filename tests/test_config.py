@@ -162,7 +162,7 @@ def test_every_theme_applies_to_the_stylesheet(tmp_path, theme):
     path = tmp_path / "site.toml"
     path.write_text(text, encoding="utf-8")
     css = themed_css((REPO / "sermons" / "static" / "style.css").read_text(encoding="utf-8"), load(path)["branding"])
-    assert css.count(":root {") == 2
+    assert css.count(":root {") == 3  # light, dark, and the print block the theme leaves alone
     if theme == "midnight":
         assert "--on-accent: #141204;" in css.split("@media (prefers-color-scheme: dark)")[1]
 
@@ -176,3 +176,9 @@ def test_unknown_theme_and_style_are_refused(tmp_path):
         path.write_text(text.replace(old, new), encoding="utf-8")
         with pytest.raises(ConfigError):
             load(path)
+
+
+def test_title_from_must_be_a_known_choice():
+    from sermons.config import DEFAULTS, TITLE_SOURCES
+
+    assert DEFAULTS["summarize"]["title_from"] in TITLE_SOURCES and "image" in TITLE_SOURCES

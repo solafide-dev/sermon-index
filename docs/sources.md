@@ -53,10 +53,36 @@ GitHub through a home connection (with Tailscale) is planned but not built.
 
 YouTube's own captions are not used. The audio is downloaded, transcribed and deleted.
 
-A playlist of whole services works, but the transcript covers the whole video, not only
-the sermon. Finding where the sermon starts and stops is planned.
+A playlist of whole services works. Set
+
+```toml
+[features]
+sermon_only = true
+```
+
+and the summary step finds where the sermon starts and ends in each recording. The page
+then opens the player at the sermon and shows the sermon's transcript, with the rest of
+the service folded away and left out of search. If it gets one wrong, correct it in
+`data/overrides.json` (times in seconds):
+
+```json
+{ "<sermon id>": { "sermon": { "start": 1680, "end": 4370 } } }
+```
 
 ## Which to choose
 
 If your sermons are in both places, use the podcast feed: it needs no one's computer week
 to week. Choose YouTube if that is the only place they are, or if you want video on the page.
+
+## When every video has the same title
+
+Some churches name every video alike ("Sunday Service - June 14") and put the sermon's real
+title in the thumbnail picture. Set
+
+```toml
+[summarize]
+title_from = "image"
+```
+
+and the summary step reads the title from the picture. When the picture shows no sermon
+title, the video's own title is tidied and used as before.

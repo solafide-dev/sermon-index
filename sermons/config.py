@@ -66,12 +66,14 @@ DEFAULTS = {
     "inference": {"provider": "gemini", "model": "gemini-4-hydrogen", "tasks": {}},
     "summarize": {
         "preacher": "by first name only, and never use a title such as Pastor, Elder, Brother or Dr.",
+        "title_from": "details",
     },
-    "features": {},
+    "features": {"sermon_only": False},
 }
 
 # Inference tasks that can have their own provider and model.
 TASKS = ("summarize",)
+TITLE_SOURCES = ("details", "image")
 
 
 def _merge(defaults: dict, given: dict) -> dict:
@@ -149,6 +151,10 @@ def load(path: Path | str = SITE_TOML) -> dict:
             raise ConfigError(f"unknown inference task {task!r} in [inference.tasks]. Known: {', '.join(TASKS)}.")
         if "provider" in override:
             _check_provider("inference", override["provider"], "sermons.inference")
+    if cfg["summarize"]["title_from"] not in TITLE_SOURCES:
+        raise ConfigError(
+            f"[summarize] title_from is {cfg['summarize']['title_from']!r}. Known: {', '.join(TITLE_SOURCES)}."
+        )
     if not cfg["bible"]["match"]:
         raise ConfigError("[bible] match needs at least one translation.")
     return cfg

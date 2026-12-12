@@ -152,9 +152,10 @@ class YouTubeSource:
         with self._ydl(skip_download=True) as ydl:
             return ydl.extract_info(watch_url(video_id), download=False)
 
-    def episodes(self, known: dict[str, dict] | None = None) -> list[dict]:
+    def episodes(self, known: dict[str, dict] | None = None, limit: int | None = None) -> list[dict]:
         """Records for the playlist. Videos already in `known` (guid -> record) are returned
-        as they are, with no request; only new videos are looked up."""
+        as they are, with no request; only new videos are looked up, and at most `limit`
+        of those, in playlist order."""
         from yt_dlp.utils import DownloadError
 
         known = known or {}
@@ -167,6 +168,8 @@ class YouTubeSource:
                 skipped[reason] += 1
             else:
                 todo.append(entry["id"])
+        held = max(len(todo) - limit, 0) if limit is not None else 0
+        todo = todo[: len(todo) - held]
         new = left = 0
         for n, video_id in enumerate(todo):
             if n:
@@ -193,7 +196,8 @@ class YouTubeSource:
         print(
             f"youtube: {len(entries)} in playlist: {len(out) - new} known, {new} new, "
             f"{sum(skipped.values())} skipped{f' ({why})' if why else ''}"
-            f"{f', {left} not fetched yet' if left else ''}",
+            f"{f', {left} not fetched yet' if left else ''}"
+            f"{f', {held} left for later (--limit)' if held else ''}",
             flush=True,
         )
         return out

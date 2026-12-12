@@ -33,6 +33,33 @@ open. Add to it as things are settled. It is for people and agents working on th
 | YouTube weekly runs | Need a local run or a Tailscale exit node (see findings). This must be stated in the setup guide for the YouTube path. |
 | Hosted agents (Grok, ChatGPT, Claude scheduled tasks) | Another place to run the weekly command, not a way to read videos. No vendor-specific code. |
 
+## Decided: one church repo with tools inside it (2026-12-11, not built)
+
+Agreed in discussion after a spec for a bot-run "sermon publisher" was reviewed. Nothing
+here is built yet. Planned order: restructure this repo, migrate the first church with its
+look and setup unchanged, then try the bot workflow on it.
+
+| Topic | Decision |
+| --- | --- |
+| Shape | One upstream repo that is the starter a church copies: `church.toml`, `AGENTS.md`, `data/`, `branding/`, and `tools/` holding each tool. The site builder (today's sermon-index code) becomes one tool in `tools/`, built for this data. |
+| Reuse model | Unchanged: a church keeps a full copy and merges upstream changes; a person or agent resolves conflicts. A separate data repo and one upstream repo per tool were both considered and dropped as more to keep in step. |
+| Change log | Kept carefully, so merging a new version or a new tool is easy. |
+| Settings | `church.toml` replaces `site.toml`, with a section per tool. It says who does the weekly work: `actions` (podcast feed or playlist, Whisper, Gemini, all in GitHub Actions, no agent) or `agent` (a bot does the work and pushes; the workflow only builds and deploys). The workflow reads it and skips what the mode does not use. |
+| Data format | Written down, with a `check` command, so any tool can write it. The sermon record is the state: it keeps the original file name and each destination's link, so nothing is processed twice. |
+| Agent guides | A short `AGENTS.md` at the top of the church repo points to each tool's guide. Guides are written once beside the tool; publishing them on solafide.dev from those files is to be worked out later. |
+| Bot publishing | A guide, not upload code. For YouTube, Facebook and Spotify the rule is: use a connector the church can authenticate, or the bot's own browser with a saved login, and keep notes on how it was done. Setup is an interview: the bot asks how each step should work and may propose a better way. Suggested base: a church-owned mailbox that owns every account, with the bot allowed to read it for sign-in codes. |
+| Bot transcription | Whisper `large-v3` family, as here. Speed on a bot's machine without a graphics card is not measured. |
+| Both paths keep a guide | The `actions` path (how the first church runs) stays documented beside the `agent` path. |
+
+This reopens three items under "Considered and set aside": the platform of small pieces,
+the cloud-folder source (the bot's intake folder, now with YouTube as the public player),
+and uploading recordings by hand. The maintainer raised them.
+
+The first church's live repo predates `site.toml`: its settings are in its code, and it
+holds 373 sermons. Moving it is a migration, to be checked by building old and new side by
+side and comparing pages. Its "Save transcript as PDF" button and print layout were
+brought into this repo on 2026-12-11.
+
 ## Built: config extraction (2026-12-11)
 
 - `site.toml` holds every church setting, with `schema = 1`. `sermons/config.py` reads it
@@ -180,6 +207,57 @@ click-to-play by hand in a normal browser, on desktop and on a phone.
 - The scheduled workflow in this template is untested since it was reworked for any
   church. The Pursuit uses a simpler build-and-deploy workflow.
 
+## Whole services: titles from pictures and sermon boundaries (2026-12-11)
+
+Built while setting up the second test church, which posts whole services, all titled
+"Worship Service - <passage> - <date>", with the sermon's title only in the thumbnail.
+
+- `sync --limit N` adds at most N new sermons, to start with part of a back catalogue.
+- `[summarize] title_from = "image"`: the summary pass is shown the sermon's picture and
+  may copy a title from it ("Picture title:" line). Providers take an optional image.
+  9 of 20 thumbnails had a sermon title; the rest showed only a series name, and fall
+  back to the tidied video title (now also dropping dates and the service's name, and
+  keeping the Scripture reference when nothing else is left). The Gemini image path is
+  untested; only the agent provider has run it.
+- `[features] sermon_only`: the summary pass names the sermon's start and end
+  ("Sermon:" line). Both must be paragraph markers that were shown, at least five minutes
+  apart. The page opens the player there, folds the rest of the service away, and leaves
+  it out of search, the Scripture index and the length shown. A `sermon` entry in
+  `data/overrides.json` wins. Sonnet found plausible boundaries in 20 of 20 services;
+  four were checked by reading the words around them.
+- Known limit: boundaries fall on paragraph starts, and a paragraph can run from the
+  closing prayer into the announcements. Finer markers in the prompt would fix that.
+- Still open for this kind of church: nothing names the preacher.
+
+## To do: an agent does the weekly work (noted 2026-12-11)
+
+The maintainer wants a second way to run a site, beside GitHub Actions: a general AI
+agent keeps the church's repo and does each step when told to, on a schedule. The hope is
+that a free agent can do it well enough, which fits "free to run". Not started.
+
+- The agents in mind (Grok's bot, Muse, GPT's agent and the like) run on their own
+  machines in the cloud, not on the church's computer. They keep a copy of the repo there.
+- The `agent` inference provider is already most of the summarizing half: the agent
+  answers prompt files, with no API key. It was used for both test churches.
+- Planned pieces, agent-neutral: one command for the week that runs every step needing no
+  thought and stops with plain instructions when it needs the agent; a check command that
+  validates what the agent wrote before anything is committed; a runbook in `AGENTS.md`
+  and `docs/` (weekly run, first backfill, what it may touch, when to stop and ask).
+- YouTube: a cloud agent is on a datacenter address, so audio downloads will probably be
+  refused as they are on GitHub. Untested per agent. Ideas: the agent walks the church
+  through making a YouTube API key (fixes the listing, not the audio); the channel owner
+  authorizes the agent so YouTube's own captions can be fetched as a fallback; audio from
+  a podcast feed when the church has one; a home computer for the download only. A
+  podcast-source church has none of these problems.
+- First step when picked up: a spike with one such agent. Can its machine download one
+  video, and how long does Whisper take there without a graphics card?
+- A benefit beyond cost: an agent reading every sermon notices mistakes. With the first
+  church, one noticed a sermon credited to one preacher that sounded like another, and
+  was right. The runbook should ask the agent to report things like that to a person,
+  not to change them itself.
+- Quality has to be checked per model. "Use only what is in the transcript" is enforced
+  by the prompt, not by code.
+
 ## Considered and set aside (2026-12-11)
 
 The scope is: make the existing tool work for any church, and add YouTube. These ideas
@@ -204,7 +282,7 @@ asking.
    transcription and inference. The first church's data was the regression test.
 2. Done, except a hand check of playback: YouTube source (yt-dlp audio into Whisper),
    tested locally on The Pursuit.
-3. Tailscale spike.
-4. Sermon boundaries, tested on the church that posts full services.
+3. Next: sermon boundaries, tested on the church that posts full services.
+4. Tailscale spike, and the agent-run week (see "To do" above).
 5. Metadata patterns and LLM fallback.
 6. `migrate`. (README and the setup guides in `docs/` are written.)

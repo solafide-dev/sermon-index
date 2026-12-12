@@ -2,8 +2,9 @@
 overrides per task (`[inference.tasks.<task>]`).
 
 A provider is an object with a `model` attribute (the name saved with the result) and one
-method, `generate(system, prompt)`, which returns the model's text reply. `system` holds the
-instructions and `prompt` the material to work on.
+method, `generate(system, prompt, image=None)`, which returns the model's text reply.
+`system` holds the instructions and `prompt` the material to work on. `image`, when given,
+is one picture to look at as well, as a `(mime type, bytes)` pair.
 
 To add a provider, write a module here with a `create(model)` function and add it to
 PROVIDERS. `create` should raise `Unavailable` with a short reason when the provider can't
@@ -31,7 +32,7 @@ class Pending(Exception):
 class Provider(Protocol):
     model: str
 
-    def generate(self, system: str, prompt: str) -> str: ...
+    def generate(self, system: str, prompt: str, image: tuple[str, bytes] | None = None) -> str: ...
 
 
 def get(task: str, model: str | None = None, settings: dict | None = None) -> Provider:

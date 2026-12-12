@@ -75,8 +75,15 @@ class RssSource:
         self.feed_url = feed_url
         self.timezone = timezone
 
-    def episodes(self, known: dict[str, dict] | None = None) -> list[dict]:
-        return parse_feed(fetch_feed(self.feed_url), self.timezone)
+    def episodes(self, known: dict[str, dict] | None = None, limit: int | None = None) -> list[dict]:
+        episodes = parse_feed(fetch_feed(self.feed_url), self.timezone)
+        if limit is None:
+            return episodes
+        # Keep what is already recorded, and only the newest `limit` of the rest.
+        known = known or {}
+        new = sorted((e for e in episodes if e["guid"] not in known), key=lambda e: e["published"], reverse=True)
+        keep = {e["guid"] for e in new[:limit]}
+        return [e for e in episodes if e["guid"] in known or e["guid"] in keep]
 
     def fetch_audio(self, record: dict, dest: Path) -> Path:
         path = dest / "audio.mp3"

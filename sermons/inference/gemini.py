@@ -3,6 +3,7 @@ environment variable, or from a .env file in the project root for local runs."""
 
 from __future__ import annotations
 
+import base64
 import json
 import time
 import urllib.error
@@ -20,10 +21,14 @@ class Gemini:
         self.model = model
         self._key = key
 
-    def generate(self, system: str, prompt: str) -> str:
+    def generate(self, system: str, prompt: str, image: tuple[str, bytes] | None = None) -> str:
+        parts = [{"text": prompt}]
+        if image:
+            mime, data = image
+            parts.insert(0, {"inline_data": {"mime_type": mime, "data": base64.b64encode(data).decode()}})
         body = {
             "systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "contents": [{"role": "user", "parts": parts}],
             "generationConfig": {"temperature": 0.3},
         }
         request = urllib.request.Request(

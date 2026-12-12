@@ -265,6 +265,11 @@ def load() -> list[dict]:
                 if sec["topic"] in valid_topics and sec["topic"] not in s["topics"]
             ]
         s["paragraphs"], s["mentions"], s["reading_count"] = [], [], 0
+        s["before"], s["after"], s["sermon_start"] = [], [], 0
+        # Where the sermon sits in a whole service: a hand correction wins over the summarizer.
+        bounds = (s.get("sermon") or stored.get("sermon")) if settings()["features"]["sermon_only"] else None
+        if bounds and not 0 <= bounds.get("start", -1) < bounds.get("end", 0):
+            bounds = None
         s["passage_text"] = passage_text(s["passage_refs"])
         s["passage_verses"] = sum(len(b["verses"]) for b in s["passage_text"])
         if path.exists():
@@ -273,9 +278,19 @@ def load() -> list[dict]:
             readings = find_readings(segments, s["passage_refs"] + [r for r, _ in spoken])
             s["reading_count"] = len(readings)
             s["paragraphs"] = paragraphs(segments)
+            if bounds:
+                # Only the sermon is searched, indexed and shown; the rest is folded away.
+                s["before"] = [p for p in s["paragraphs"] if p["t"] < bounds["start"]]
+                s["after"] = [p for p in s["paragraphs"] if p["t"] >= bounds["end"]]
+                s["paragraphs"] = [p for p in s["paragraphs"] if bounds["start"] <= p["t"] < bounds["end"]]
+                spoken = [(ref, t) for ref, t in spoken if bounds["start"] <= t < bounds["end"]]
+                s["sections"] = [sec for sec in s["sections"] if bounds["start"] <= sec["start"] < bounds["end"]]
+                s["sermon_start"] = bounds["start"]
+                s["service_text"], s["duration"] = s["duration_text"], bounds["end"] - bounds["start"]
+                s["duration_text"] = clock(s["duration"])
             s["topic_synonyms"] = [w for t in s["topics"] for w in synonyms.get(t, [])]
             starts = {sec["start"]: sec for sec in s["sections"]}
-            for p in s["paragraphs"]:
+            for p in s["before"] + s["paragraphs"] + s["after"]:
                 p["section"] = starts.get(p["t"])
                 p["html"] = paragraph_html(p["segs"], segments, readings)
             # Collapse repeats: one entry per distinct reference, first time it's heard.

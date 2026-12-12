@@ -194,3 +194,14 @@ def test_create_reads_playlist_url():
     source = youtube.create(settings)
     assert source.playlist == "PLZ2Jz8reqsJx9ZHCdwHuTA4zqzcMwAR13"
     assert source.speaker == "A B"
+
+
+def test_episodes_limit_looks_up_only_the_first_new_videos(capsys):
+    entries = [{"id": "known000001", "title": "Old"}] + [{"id": f"new0000000{n}", "title": "x"} for n in range(4)]
+    details = {f"new0000000{n}": info(f"new0000000{n}") for n in range(4)}
+    known = {"known000001": {"id": "2026-01-04-old", "guid": "known000001", "title": "Old"}}
+    source = FakeSource(entries, details)
+    out = source.episodes(known, limit=2)
+    assert source.asked == ["new00000000", "new00000001"]
+    assert [e["guid"] for e in out] == ["known000001", "new00000000", "new00000001"]
+    assert "2 left for later (--limit)" in capsys.readouterr().out

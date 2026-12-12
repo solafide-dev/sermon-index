@@ -8,7 +8,7 @@
   <p class="crumbs">
     <span data-pagefind-meta="date:{{ s.date_long }}" data-pagefind-sort="date:{{ s.date }}"
           data-pagefind-filter="year:{{ s.year }}">{{ s.date_long }}</span>
-    {% if s.duration_text %} · {{ s.duration_text }}{% endif %}
+    {% if s.duration_text %} · {{ s.duration_text }}{% if s.sermon_start %} sermon{% endif %}{% endif %}
   </p>
   <h1 data-pagefind-meta="title">{{ s.title }}</h1>
   <p class="byline">
@@ -33,6 +33,7 @@
   <div class="embed"><div id="youtube" data-video="{{ s.youtube_id }}"><a href="{{ s.link }}">Watch on YouTube</a></div></div>
   <div class="player-links">
     {% if s.link %}<a href="{{ s.link }}">Open on {{ cfg.source.listen_label or "YouTube" }}</a>{% endif %}
+    {% if s.has_transcript %}<button type="button" class="linkish save-pdf" title="Opens the print window. Choose Save as PDF there.">Save transcript as PDF</button>{% endif %}
   </div>
 </div>
 {% else %}
@@ -41,6 +42,7 @@
   <div class="player-links">
     {% if s.link %}<a href="{{ s.link }}">Open on {{ cfg.source.listen_label or "the podcast site" }}</a>{% endif %}
     <a href="{{ s.audio_url }}" download>Download MP3</a>
+    {% if s.has_transcript %}<button type="button" class="linkish save-pdf" title="Opens the print window. Choose Save as PDF there.">Save transcript as PDF</button>{% endif %}
   </div>
 </div>
 {% endif %}
@@ -103,14 +105,29 @@
   {% endif %}
 
   {% if s.has_transcript %}
-  <section class="transcript" id="transcript">
+  <section class="transcript" id="transcript"{% if s.sermon_start %} data-start="{{ s.sermon_start }}"{% endif %}>
     <div class="section-head" data-pagefind-ignore><h2>Transcript</h2><span class="count">Click a time to {{ "play" if s.youtube_id else "listen" }} from there{% if s.reading_count %} · <span class="reading">tinted text</span> is Scripture being read{% endif %}</span></div>
+    {% if s.before %}
+    <details class="fold sub outside" data-pagefind-ignore>
+      <summary>Before the sermon <span class="count">{{ s.before[0].t|clock }} to {{ s.paragraphs[0].t|clock }} · the rest of the service, not searched</span></summary>
+      {% for p in s.before %}<p id="t{{ p.t }}" data-t="{{ p.t }}"><button class="ts" data-t="{{ p.t }}" aria-label="Play from {{ p.t|clock }}">{{ p.t|clock }}</button>{{ p.html }}</p>
+      {% endfor %}
+    </details>
+    {% endif %}
     {% for p in s.paragraphs %}
     {% if p.section %}<p class="section-mark" data-pagefind-ignore><a href="{{ base }}topics/{{ p.section.topic|topicslug }}/">{{ p.section.topic }}</a> <span>{{ p.section.note }}</span></p>{% endif %}
     <p id="t{{ p.t }}" data-t="{{ p.t }}"><button class="ts" data-t="{{ p.t }}" data-pagefind-ignore aria-label="Play from {{ p.t|clock }}">{{ p.t|clock }}</button>{{ p.html }}</p>
     {% endfor %}
+    {% if s.after %}
+    <details class="fold sub outside" data-pagefind-ignore>
+      <summary>After the sermon <span class="count">from {{ s.after[0].t|clock }} · the rest of the service, not searched</span></summary>
+      {% for p in s.after %}<p id="t{{ p.t }}" data-t="{{ p.t }}"><button class="ts" data-t="{{ p.t }}" aria-label="Play from {{ p.t|clock }}">{{ p.t|clock }}</button>{{ p.html }}</p>
+      {% endfor %}
+    </details>
+    {% endif %}
     {% if s.transcript_note %}<p class="transcript-note" data-pagefind-ignore>[{{ s.transcript_note }}]</p>{% endif %}
   </section>
+  <p class="print-only print-source">Transcript from {{ page_url }}</p>
   {% else %}
   <p class="notice">This sermon hasn't been transcribed yet. The {{ 'video' if s.youtube_id else 'audio' }} is available above.</p>
   {% endif %}

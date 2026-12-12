@@ -89,7 +89,7 @@ def main() -> None:
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
             write_json(TRANSCRIPT_DIR / f"{sermon['id']}.json", {"model": transcriber.model, **result})
-            wall = time.time() - started
+            wall = max(time.time() - started, 0.001)  # a clock tick can read as zero
             total_audio, total_wall = total_audio + result["duration"], total_wall + wall
             print(
                 f"[{i}/{len(pending)}] {sermon['id']}: {result['duration'] / 60:.0f} min audio "

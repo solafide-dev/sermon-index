@@ -55,7 +55,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>{% if cfg.church.url %}<a href="{{ cfg.church.url }}">{{ church_name }}</a>{% else %}{{ church_name }}{% endif %}{% if cfg.church.location %} · {{ cfg.church.location }}{% endif %}{% if cfg.source.listen_url %} · <a href="{{ cfg.source.listen_url }}">{{ "Watch" if video else "Listen" }} on {{ cfg.source.listen_label }}</a>{% endif %}</p>
-      <p class="fine">Scripture text is from the {% if cfg.bible.display_url %}<a href="{{ cfg.bible.display_url }}">{{ cfg.bible.display_name }}</a>{% else %}{{ cfg.bible.display_name }}{% endif %}{% if cfg.bible.display_license %} ({{ cfg.bible.display_license }}){% endif %}.</p>
+      <p class="fine bible-credit">Scripture text is from the {% if cfg.bible.display_url %}<a href="{{ cfg.bible.display_url }}">{{ cfg.bible.display_name }}</a>{% else %}{{ cfg.bible.display_name }}{% endif %}{% if cfg.bible.display_license %} ({{ cfg.bible.display_license }}){% endif %}.</p>
       <p class="fine">Transcripts are machine-generated and may contain errors. {{ 'Watch the video' if video else 'Listen to the audio' }} to confirm a quote.</p>
       {% if cfg.site.credit %}<p class="fine">Created with the Sermon Indexer tool from <a href="https://solafide.dev">solafide.dev</a>.</p>{% endif %}
     </div>

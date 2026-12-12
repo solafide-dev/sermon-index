@@ -151,6 +151,18 @@ model = "gemini-4-hydrogen"
 [summarize]
 # How summaries refer to the preacher. Completes "Refer to the preacher ...".
 preacher = "by first name only, and never use a title such as Pastor, Elder, Brother or Dr."
+# Where a sermon's title comes from:
+#   "details"  the episode or video title, tidied (the default)
+#   "image"    the title shown in the sermon's picture (the video thumbnail or episode art),
+#              read by the language model. For a church whose videos are all named alike,
+#              such as "Sunday Service - June 14". Falls back to "details" when the
+#              picture shows no title.
+title_from = "details"
 
 [features]
-# Feature flags. None yet.
+# For a church that records whole services. The summary step finds where the sermon starts
+# and ends; the page then opens the player at the sermon, shows the sermon's transcript
+# with the rest of the service folded away, and leaves the rest out of search and the
+# Scripture index. A wrong guess can be corrected in data/overrides.json:
+#   { "<sermon id>": { "sermon": { "start": 1680, "end": 4370 } } }   (seconds)
+sermon_only = false

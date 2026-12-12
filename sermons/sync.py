@@ -98,6 +98,12 @@ def sync(episodes: list[dict]) -> tuple[int, int]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--feed-file", help="read an RSS feed from a local file instead of the source")
+    parser.add_argument(
+        "--limit",
+        type=int,
+        help="add at most this many new sermons (the newest of a feed, the first of a playlist); "
+        "a way to start with part of a large back catalogue",
+    )
     args = parser.parse_args()
     if args.feed_file:
         from .sources.rss import parse_feed
@@ -105,7 +111,7 @@ def main() -> None:
         episodes = parse_feed(Path(args.feed_file).read_bytes(), settings()["church"]["timezone"])
     else:
         known = {s["guid"]: s for s in load_sermons(include_hidden=True)}
-        episodes = sources.get().episodes(known)
+        episodes = sources.get().episodes(known, args.limit)
     added, updated = sync(episodes)
     print(f"{datetime.now():%H:%M:%S} sync: {added} new, {updated} updated, {len(load_sermons())} total")
 

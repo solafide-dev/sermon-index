@@ -153,7 +153,9 @@ A sermon id is `<date>-<title-slug>` and is the file name in every `data/` folde
   repository secret with the same name.
 - **Summaries use only what is in the transcript.** No added doctrine, quotes or details.
   The same pass may trim a title (remove a Scripture reference or the church's name) and
-  name the anchor passage or mark the sermon topical; it must not reword a title.
+  name the anchor passage or mark the sermon topical; it must not reword a title. With
+  `[summarize] title_from = "image"` it may instead copy the title shown in the sermon's
+  picture; it must not compose one.
 - **Do not send the maintainer's personal details** (name, email) to outside services.
 
 ## Working with the maintainer
